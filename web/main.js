@@ -9,9 +9,9 @@ const S = { vol: 720, pat: D.config.patience.half, rider: 0, griddle: 0, sync: f
 let clock = 1192, playing = !calm, logs = []
 const setup = () => { const c = { ...D.config, orders_a_day: S.vol, patience: { ...D.config.patience, half: S.pat } }, k = { riders: c.riders + S.rider, slots: NAMES.map(n => c.stations[n].slots + (n === 'Griddle' ? S.griddle : 0)), sync: S.sync }; return [c, k, { ...k, mode: 'live', coef: D.coef }] }
 
-const gl = new T.WebGLRenderer({ canvas: $('gl'), antialias: true }); gl.setPixelRatio(Math.min(devicePixelRatio, 2)); gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFSoftShadowMap
+let gl = null; try { gl = new T.WebGLRenderer({ canvas: $('gl'), antialias: true }); gl.setPixelRatio(Math.min(devicePixelRatio, 2)); gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFSoftShadowMap } catch { $('gl').hidden = $('over').hidden = $('heads').hidden = true; $('flat').hidden = false; $('flat').querySelector('img').src = 'kitchens.jpg' }
 const scene = new T.Scene(); scene.background = new T.Color('#ecdfc8'); scene.fog = new T.Fog('#ecdfc8', 75, 130)
-const cam = new T.PerspectiveCamera(30, 1, 1, 240), orb = new OrbitControls(cam, gl.domElement); orb.enableDamping = !calm; orb.enablePan = false; orb.minDistance = 22; orb.maxDistance = 100; orb.maxPolarAngle = 1.35
+const cam = new T.PerspectiveCamera(30, 1, 1, 240), orb = new OrbitControls(cam, $('gl')); orb.enableDamping = !calm; orb.enablePan = false; orb.minDistance = 22; orb.maxDistance = 100; orb.maxPolarAngle = 1.35
 scene.add(new T.HemisphereLight('#fff6e6', '#b99f7c', 1.7)); const sun = new T.DirectionalLight('#fff1d6', 2.3); sun.position.set(-16, 30, 18); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 26, bottom: -26 }); sun.shadow.bias = -.0005; scene.add(sun)
 
 const mats = {}, M = (c, o = {}) => o.own ? new T.MeshStandardMaterial({ color: c, roughness: .8, ...o, own: undefined }) : mats[c] ??= new T.MeshStandardMaterial({ color: c, roughness: .8 })
@@ -94,9 +94,9 @@ $('rid').onchange = e => { S.rider = +e.target.checked; table() }; $('gri').onch
 const press = p => { playing = p; $('play').textContent = p ? 'Pause' : 'Play' }; $('play').onclick = () => { if (!playing && clock >= 1530) clock = 420; press(!playing) }; $('clock').oninput = e => { clock = +e.target.value }; press(playing)
 const hm = m => { const h = Math.floor(m / 60) % 24; return `${h % 12 || 12}:${String(Math.floor(m % 60)).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}` }
 
-let set = false; new ResizeObserver(() => { const b = $('stage').getBoundingClientRect(); gl.setSize(b.width, b.height, false); cam.aspect = b.width / b.height; cam.updateProjectionMatrix(); if (!set) { set = true; const d = Math.max(.9, 1.32 / cam.aspect); orb.target.set(0, 0, 3.4); cam.position.set(0, 40 * d, 3.4 + 50 * d); orb.maxDistance = 130 * d; scene.fog.near = 90 * d; scene.fog.far = 190 * d; cam.far = 400; cam.updateProjectionMatrix() } }).observe($('stage'))
+let set = false; new ResizeObserver(() => { const b = $('stage').getBoundingClientRect(); gl?.setSize(b.width, b.height, false); cam.aspect = b.width / b.height; cam.updateProjectionMatrix(); if (!set) { set = true; const d = Math.max(.9, 1.32 / cam.aspect); orb.target.set(0, 0, 3.4); cam.position.set(0, 40 * d, 3.4 + 50 * d); orb.maxDistance = 130 * d; scene.fog.near = 90 * d; scene.fog.far = 190 * d; cam.far = 400; cam.updateProjectionMatrix() } }).observe($('stage'))
 table(); let last = performance.now()
-gl.setAnimationLoop(now => {
+gl?.setAnimationLoop(now => {
   const dt = Math.min(.05, (now - last) / 1000); last = now; if (playing) { clock += dt * 2.2; if (clock >= 1530) { clock = 1530; press(false) } }
   const r = K.map((k, i) => show(k, logs[i], now)); $('sa').textContent = `${r[0].kept} kept, ${r[0].broken} broken${r[0].shut ? '. Closed now' : ''}`; $('sb').textContent = `${r[1].kept} kept, ${r[1].broken} broken. Now says ${r[1].lastPromise ?? 12} min`
   $('now').textContent = hm(clock); $('clock').value = clock; orb.update(); gl.render(scene, cam)
