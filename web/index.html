@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ten minute kitchen</title>
+<meta name="description" content="Two quick-food kitchens in 3D serve the same customers. One always promises 12 minutes. One lets its promise follow the queue.">
+<style>
+:root{--ink:#26211c;--soft:#645b51;--a:#b83f24;--b:#176b50}*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:#ecdfc8;color:var(--ink);font:16px/1.45 "Trebuchet MS","Segoe UI",Roboto,Arial,sans-serif}
+#stage{position:fixed;inset:0 0 0 400px}#gl{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+main{position:fixed;inset:0 auto 0 0;width:400px;overflow:auto;background:#fffdf8;padding:22px 26px 28px}h1{font-size:28px;line-height:1.12;margin:0 0 10px;text-wrap:balance}h2{font-size:18px;margin:20px 0 6px}p{margin:0 0 10px}.soft{color:var(--soft);font-size:15px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th{font-size:14px;text-align:right;vertical-align:bottom;padding:4px 0 6px 10px;line-height:1.2}th:first-child,td:first-child{text-align:left;padding-left:0}td{padding:6px 0 6px 10px;text-align:right;border-top:1px solid #e8dfd0;font-size:15px}.big td{font-size:26px;font-weight:700}.big td:first-child{font-size:16px}.a{color:var(--a)}.b{color:var(--b)}
+button{font:inherit;font-weight:700;border:0;border-radius:5px;min-height:44px;padding:8px 14px;background:#fffdf8;color:var(--ink);cursor:pointer}button:hover{background:#f2e8d6}.go{background:var(--ink);color:#fff}.go:hover{background:#4a4138}:focus-visible{outline:3px solid #2468b0;outline-offset:2px}
+label.r{display:grid;grid-template-columns:1fr auto;margin-top:12px}label.r input{grid-column:1/-1;width:100%;height:30px;margin:0;accent-color:var(--ink)}label.c{display:flex;gap:10px;align-items:center;min-height:40px}label.c input{width:20px;height:20px;accent-color:var(--ink);flex:none}
+#heads{position:absolute;top:14px;left:14px;right:14px;display:grid;grid-template-columns:1fr 1fr;gap:12px;pointer-events:none}#heads div{padding:9px 14px;border-radius:6px;color:#fff}#ha{background:var(--a)}#hb{background:var(--b)}#heads b{display:block;font-size:17px;line-height:1.2}#heads span{font-size:15px;font-variant-numeric:tabular-nums}
+#over{position:absolute;left:14px;right:14px;bottom:16px;display:flex;gap:10px;align-items:center}#over label{flex:1;max-width:420px;background:#fffdf8;border-radius:5px;padding:4px 14px 2px;margin:0}#over label input{height:22px}
+details{margin-top:16px}summary{font-weight:700;cursor:pointer;min-height:32px}a{color:#1c5a94}
+@media(max-width:760px){#stage{position:relative;inset:auto;height:62vh}main{position:static;width:auto}#heads{top:8px;left:8px;right:8px;gap:8px}#heads div{padding:6px 10px}#heads b{font-size:14px}#heads span{font-size:13px}#over{left:8px;right:8px;bottom:8px;gap:8px}}
+</style></head><body>
+<div id="stage"><canvas id="gl" tabindex="0" aria-label="Two small kitchens side by side. Food waits at four cooking stations, riders carry it to houses, and each house turns green when the promise was kept or red when it was not. The table in the panel gives the same results."></canvas>
+<div id="heads"><div id="ha"><b>Always says 12 minutes</b><span id="sa"></span></div><div id="hb"><b>Promise follows the queue</b><span id="sb"></span></div></div>
+<div id="over"><button class="go" id="play">Pause</button><label class="r" for="clock"><span>Time of day</span><b id="now"></b><input id="clock" type="range" min="420" max="1530" step="1"></label></div></div>
+<main><h1>What should a food app promise when the kitchen is full?</h1>
+<p class="soft">Both kitchens get the same customers on the same day. Watch dinner, then change the day.</p>
+<table aria-live="polite"><thead><tr><th>An average day</th><th class="a">Always 12</th><th class="b">Follows queue</th></tr></thead><tbody id="tb"></tbody></table>
+<p id="say" style="margin-top:12px"></p>
+<h2>Change the day</h2>
+<label class="r" for="vol">Customers who want food <b id="vv"></b><input id="vol" type="range" min="300" max="840" step="20"></label>
+<label class="r" for="pat">Half of people still order when told&nbsp; <b id="pv"></b><input id="pat" type="range" min="12" max="35" step="1"></label>
+<h2>Change both kitchens</h2>
+<label class="c" for="rid"><input type="checkbox" id="rid">Add one rider</label>
+<label class="c" for="gri"><input type="checkbox" id="gri">Add one more griddle</label>
+<label class="c" for="syn"><input type="checkbox" id="syn">Link kitchen stock to the app</label>
+<details><summary>How it works</summary><p class="soft">The left kitchen shows 12 minutes to everyone. When 24 orders are unfinished, the app closes until 6 are left. The right kitchen never closes. It looks at the food waiting, the riders out and the size of the order, and gives a time it expects to beat 85% of the time. It learned that from simulated orders. It never shows less than 12 minutes.</p></details>
+<details><summary>What is made up</summary><p class="soft">The kitchen, its cooks, riders, times and customers are all made up. I had no company data. How quickly people give up when told a longer time is a guess, so you can change it above. The model leaves out traffic, rain, wrong orders and customers who never come back. <a href="https://github.com/harshpaswanpro/ten-minute-kitchen">See the method and code</a>.</p><p class="soft">A practice project by Harsh Paswan, not connected to any food company.</p></details></main>
+<!--APP--></body></html>
