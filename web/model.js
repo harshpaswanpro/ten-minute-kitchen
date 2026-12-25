@@ -19,14 +19,16 @@ function features(c, st, items, t) {
   let wait = 0; for (const s of new Set(items.map(i => i[0]))) { const k = c.stations[NAMES[s]], n = st.ends[s].filter(e => e > t).length + items.filter(i => i[0] === s).length; wait = Math.max(wait, Math.max(0, n - k.slots) * k.mean / k.slots + k.mean) }
   return [wait, Math.max(0, st.back.filter(e => e > t).length + 1 - st.riders) * (2 * c.ride.mean + c.door) / st.riders, items.length]
 }
-export function day(c, seed, { mode = 'fixed', sync = false, coef, riders = c.riders, slots = NAMES.map(n => c.stations[n].slots) } = {}) {
+export function day(c, seed, { mode = 'fixed', sync = false, coef, riders = c.riders, slots = NAMES.map(n => c.stations[n].slots), ask } = {}) {
   const free = slots.map(s => Array(s).fill(0)), bikes = Array(riders).fill(0), st = { ends: slots.map(() => []), back: [], riders }, log = []
   let live = [], shut = false
   for (const o of demand(c, seed)) {
     const { t, items } = o, row = { t, items, status: null, promise: null, end: null }; log.push(row)
     st.ends = st.ends.map(q => q.filter(e => e > t)); st.back = st.back.filter(e => e > t); live = live.filter(e => e > t)
     if (mode === 'fixed') { shut = live.length >= c.surge.stop || shut && live.length > c.surge.start; if (shut) { row.status = 'closed'; continue } }
-    const x = features(c, st, items, t), p = row.promise = mode === 'live' ? Math.max(c.live.floor, Math.ceil(coef[0] + (coef[1] * x[0] + coef[2] * x[1] + coef[3] * x[2]))) : c.fixed_promise
+    const x = row.x = features(c, st, items, t); let p = ask?.(log.length - 1, x) // the web page can let a person choose
+    if (p === null) break
+    p = row.promise = p ?? (mode === 'live' ? Math.max(c.live.floor, Math.ceil(coef[0] + (coef[1] * x[0] + coef[2] * x[1] + coef[3] * x[2]))) : c.fixed_promise)
     if (p > c.live.most || !accepts(c, p, o.mind)) { row.status = 'left'; continue }
     row.cook = []; let stopped = null
     for (const i of items) { const q = free[i[0]], k = q.indexOf(Math.min(...q)), start = Math.max(t, q[k]); if (i[2] < (sync ? c.sold_out_synced : c.sold_out)) { stopped = Math.max(stopped || 0, start + c.call); continue } q[k] = start + i[1] * c.stations[NAMES[i[0]]].mean; st.ends[i[0]].push(q[k]); row.cook.push([i[0], k, start, q[k]]) }

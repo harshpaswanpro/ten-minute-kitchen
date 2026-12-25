@@ -1,10 +1,12 @@
 # Ten minute kitchen
 
-What should a quick-food app promise when the kitchen is full? Two 3D kitchens serve the same customers on the same day. One always says 12 minutes and closes the app when it falls behind. The other lets its promise follow the queue.
+What should a quick-food app promise when the kitchen is full? You run a 3D kitchen through the dinner rush, then compare your promises with an app that always says 12 minutes and with one that lets its promise follow the queue.
 
-**[Open the kitchens](https://harshpaswanpro.github.io/ten-minute-kitchen/)**
+**[Open the kitchen](https://harshpaswanpro.github.io/ten-minute-kitchen/)**
 
-![Two kitchens at dinner. The left one has closed and its orders are late.](assets/kitchens.png)
+![A small open kitchen on a wet street at night. A neon sign shows the promised minutes and riders wait on scooters.](assets/street.jpg)
+
+Twelve customers ask how long it will take. You choose the minutes on the neon sign, watch the food cook and the riders leave, and see which promises you kept.
 
 ## Why I made it
 
@@ -44,7 +46,7 @@ On a busy day with 720 customers, averaged over 100 simulated days:
 - `src/kitchen/model.py` runs the day: customers, four cooking stations, packing and riders. Every choice meets the same customers.
 - `src/kitchen/promise.py` learns the promise with quantile regression from the work waiting, the riders out and the size of the order. On unseen simulated days, 96% of orders beat the promise (93% when busy). It aims for 85%, but never promises less than 12 minutes.
 - `sql/` finds where late orders lose time, using DuckDB.
-- `web/` runs the same model in the browser. A test checks that it matches Python.
+- `web/` runs the same model in the browser, on a 3D street made in code with three.js (`street.js`). A test checks that it matches Python.
 
 ```
 pip install -e ".[dev]"
