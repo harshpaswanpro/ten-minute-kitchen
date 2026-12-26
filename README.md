@@ -60,3 +60,5 @@ npm install && npm run build
 The kitchen, times, riders and customers are made up (`config.yml`), and I had no company data. How fast people give up when told a longer time is a guess. Riders take orders in the order they were placed, one at a time. The model leaves out traffic, rain, wrong orders and customers who never return. A real team should test this on a few kitchens first.
 
 A practice project by Harsh Paswan. Not connected to any food company.
+
+**[See all my projects](https://harshpaswanpro.github.io/)** in one room.
