@@ -1,5 +1,7 @@
 # Ten minute kitchen
 
+> **What should an app promise when the kitchen is full?** Follow the queue. The late orders were waiting for riders, not for food.
+
 What should a quick-food app promise when the kitchen is full? You run a 3D kitchen through the dinner rush, then compare your promises with an app that always says 12 minutes and with one that lets its promise follow the queue.
 
 **[Open the kitchen](https://harshpaswanpro.github.io/ten-minute-kitchen/)**
